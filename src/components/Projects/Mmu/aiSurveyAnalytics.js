@@ -31,7 +31,7 @@ const isSameDay = (a, b) =>
     a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 export const analyse = (responses) => {
-    const demographics = DEMOGRAPHIC_SECTION.questions.map((q) => {
+    const demographics = DEMOGRAPHIC_SECTION.questions.filter((q) => q.options).map((q) => {
         const counts = Object.fromEntries(q.options.map((o) => [o, 0]));
         responses.forEach((r) => {
             const value = r.demographics?.[q.id];

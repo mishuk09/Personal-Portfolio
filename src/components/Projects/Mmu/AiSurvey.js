@@ -35,6 +35,8 @@ export const SECTIONS = [
         title: "Demographic Information",
         type: "choice",
         questions: [
+            { id: "name", text: "Name", input: "text", placeholder: "Your full name" },
+            { id: "email", text: "Email", input: "email", placeholder: "you@example.com" },
             { id: "designation", text: "Designation", options: ["Student", "Teacher", "Others"] },
             { id: "age", text: "Age", options: ["Below 25", "25–34", "35–44", "45–50", "51 & above"] },
             { id: "gender", text: "Gender", options: ["Male", "Female", "Prefer not to say"] },
@@ -148,7 +150,8 @@ export const SECTIONS = [
 const DRAFT_KEY = "aiSurveyDraft";
 
 // TODO: switch back to "https://survey-backend-3ppk.onrender.com" before deploying.
-export const API_URL = process.env.REACT_APP_SURVEY_API || "https://survey-backend-3ppk.onrender.com";
+// export const API_URL = process.env.REACT_APP_SURVEY_API || "https://survey-backend-3ppk.onrender.com";
+export const API_URL = process.env.REACT_APP_SURVEY_API || "http://localhost:5000";
 
 const loadDraft = () => {
     try {
@@ -290,6 +293,32 @@ const ChoiceQuestion = ({ question, value, onChange, showError }) => (
     </div>
 );
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const InputQuestion = ({ question, value, onChange, showError }) => {
+    const isEmail = question.input === "email";
+    const message = !value?.trim()
+        ? `Please enter your ${question.text.toLowerCase()}.`
+        : "Please enter a valid email address.";
+    return (
+        <div>
+            <label htmlFor={question.id} className="font-bold text-gray-900">
+                {question.text} <span className="text-red-500">*</span>
+            </label>
+            <input
+                id={question.id}
+                type={isEmail ? "email" : "text"}
+                autoComplete={isEmail ? "email" : "name"}
+                value={value || ""}
+                onChange={(e) => onChange(e.target.value)}
+                placeholder={question.placeholder}
+                className={`mt-2 w-full rounded-lg border bg-white px-3 py-2.5 text-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200 ${showError ? "border-red-300 bg-red-50/40" : "border-gray-200"}`}
+            />
+            {showError && <p className="mt-1 text-xs text-red-600">{message}</p>}
+        </div>
+    );
+};
+
 const LikertQuestion = ({ question, index, value, onChange, showError }) => (
     <div
         className={`rounded-xl border p-4 ${showError ? "border-red-300 bg-red-50/40" : "border-green-100 bg-white"}`}
@@ -370,7 +399,9 @@ const AiSurvey = () => {
 
     const isMissing = (id) => {
         const value = answers[id];
-        return value === undefined || (typeof value === "string" && value.trim() === "");
+        if (value === undefined || (typeof value === "string" && value.trim() === "")) return true;
+        if (id === "email") return !EMAIL_PATTERN.test(value.trim());
+        return false;
     };
 
     const missingInSection = section.questions.filter((q) => isMissing(q.id));
@@ -399,7 +430,8 @@ const AiSurvey = () => {
         SECTIONS.forEach((s) => {
             if (s.type === "choice") {
                 s.questions.forEach((q) => {
-                    payload.demographics[q.id] = answers[q.id];
+                    const value = answers[q.id];
+                    payload.demographics[q.id] = typeof value === "string" ? value.trim() : value;
                 });
             } else if (s.type === "likert") {
                 payload.ratings.push({
@@ -553,6 +585,7 @@ const AiSurvey = () => {
                                         onChange: (v) => setAnswer(q.id, v),
                                         showError: showErrors && isMissing(q.id),
                                     };
+                                    if (q.input) return <InputQuestion key={q.id} {...props} />;
                                     if (section.type === "choice") return <ChoiceQuestion key={q.id} {...props} />;
                                     if (section.type === "likert") return <LikertQuestion key={q.id} {...props} />;
                                     return <TextQuestion key={q.id} {...props} />;
