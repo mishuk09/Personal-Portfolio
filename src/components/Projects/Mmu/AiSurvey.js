@@ -148,7 +148,7 @@ export const SECTIONS = [
 const DRAFT_KEY = "aiSurveyDraft";
 
 // TODO: switch back to "https://survey-backend-3ppk.onrender.com" before deploying.
-export const API_URL = process.env.REACT_APP_SURVEY_API || "http://localhost:5000";
+export const API_URL = process.env.REACT_APP_SURVEY_API || "https://survey-backend-3ppk.onrender.com";
 
 const loadDraft = () => {
     try {
