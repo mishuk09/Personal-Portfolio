@@ -34,6 +34,8 @@ import Photocateukm from "./components/mmu/photocateukm";
 import MmuPhotoUkm from "./components/mmu/MmuPhotoukm";
 import UKM from "./components/mmu/ukm";
 import PostSurveySummary from "./components/Projects/Mmu/PostSurveySummary";
+import AiSurvey from "./components/Projects/Mmu/AiSurvey";
+import AiSurveyAdmin from "./components/Projects/Mmu/AiSurveyAdmin";
 
 function App() {
   const [darkMode, setDarkMode] = useState(false);
@@ -92,6 +94,16 @@ function App() {
             element={
               <ProtectedRoute>
                 <PostSurveySummary />
+              </ProtectedRoute>
+            }
+          ></Route>
+
+          <Route path="/ai-survey" element={<AiSurvey />}></Route>
+          <Route
+            path="/ai-survey-admin"
+            element={
+              <ProtectedRoute>
+                <AiSurveyAdmin />
               </ProtectedRoute>
             }
           ></Route>

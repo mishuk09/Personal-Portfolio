@@ -1,7 +1,7 @@
 // components/SurveyLoginModal.js
 import { useState } from "react";
 
-const PostSummaryAuth = ({ onClose }) => {
+const PostSummaryAuth = ({ onClose, redirectTo = "/post-summary" }) => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -20,7 +20,7 @@ const PostSummaryAuth = ({ onClose }) => {
         if (isValidUser) {
             localStorage.setItem("isAuthenticated", "true");
             onClose();
-            window.location.href = "/post-summary"; // Redirect to /summary if login is successful
+            window.location.href = redirectTo; // Redirect to the requested page after login
         } else {
             setError("❌ Invalid credentials");
         }
