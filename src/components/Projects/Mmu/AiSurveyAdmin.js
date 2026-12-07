@@ -19,7 +19,9 @@ import {
     Download,
     Eye,
     Filter,
+    LayoutDashboard,
     Leaf,
+    FlaskConical,
     ListChecks,
     MessageSquareText,
     RefreshCw,
@@ -31,6 +33,7 @@ import {
     X,
 } from "lucide-react";
 import { API_URL, LIKERT_LABELS } from "./AiSurvey";
+import AiSurveyResearchReport from "./AiSurveyResearchReport";
 import {
     DEMOGRAPHIC_SECTION,
     LIKERT_SECTIONS,
@@ -439,7 +442,7 @@ const ResponsesTable = ({ responses, onView }) => {
                                     <p className="truncate text-sm font-semibold text-gray-900">{r.demographics?.name || "–"}</p>
                                     <p className="truncate text-xs text-gray-500">{r.demographics?.email || ""}</p>
                                     <p className="mt-0.5 text-[11px] text-gray-400">
-                                        {r.demographics?.designation || "–"} · {formatDate(getDate(r), true)}
+                                        {formatDate(getDate(r))} · {r.demographics?.designation || "–"}
                                     </p>
                                 </div>
                                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${scoreColor(avg)}`}>
@@ -475,8 +478,9 @@ const ResponsesTable = ({ responses, onView }) => {
                 <table className="w-full min-w-[860px] text-left text-sm">
                     <thead>
                         <tr className="border-b border-gray-100 text-xs uppercase tracking-wide text-gray-500">
-                            <th className="py-2.5 pr-3 font-medium">Submitted</th>
-                            <th className="py-2.5 pr-3 font-medium">Respondent</th>
+                            <th className="py-2.5 pr-3 font-medium">Name</th>
+                            <th className="py-2.5 pr-3 font-medium">Email</th>
+                            <th className="py-2.5 pr-3 font-medium">Date</th>
                             <th className="py-2.5 pr-3 font-medium">Designation</th>
                             <th className="py-2.5 pr-3 font-medium">Age</th>
                             <th className="py-2.5 pr-3 font-medium">Gender</th>
@@ -490,11 +494,9 @@ const ResponsesTable = ({ responses, onView }) => {
                             const avg = responseAverage(r);
                             return (
                                 <tr key={getId(r, i)} className="hover:bg-green-50/40">
-                                    <td className="py-2.5 pr-3 text-gray-600">{formatDate(getDate(r), true)}</td>
-                                    <td className="max-w-[220px] py-2.5 pr-3">
-                                        <p className="truncate font-medium text-gray-900">{r.demographics?.name || "–"}</p>
-                                        <p className="truncate text-xs text-gray-500">{r.demographics?.email || ""}</p>
-                                    </td>
+                                    <td className="max-w-[180px] truncate py-2.5 pr-3 font-medium text-gray-900">{r.demographics?.name || "–"}</td>
+                                    <td className="max-w-[220px] truncate py-2.5 pr-3 text-gray-600">{r.demographics?.email || "–"}</td>
+                                    <td className="whitespace-nowrap py-2.5 pr-3 text-gray-600">{formatDate(getDate(r))}</td>
                                     <td className="py-2.5 pr-3 text-gray-600">{r.demographics?.designation || "–"}</td>
                                     <td className="py-2.5 pr-3 text-gray-600">{r.demographics?.age || "–"}</td>
                                     <td className="py-2.5 pr-3 text-gray-600">{r.demographics?.gender || "–"}</td>
@@ -646,6 +648,7 @@ const AiSurveyAdmin = () => {
     const [updatedAt, setUpdatedAt] = useState(null);
     const [filters, setFilters] = useState({});
     const [selected, setSelected] = useState(null);
+    const [view, setView] = useState("dashboard");
 
     const fetchData = useCallback(async () => {
         setLoading(true);
@@ -787,6 +790,30 @@ const AiSurveyAdmin = () => {
                     />
                 ) : (
                     <>
+                        {/* View tabs */}
+                        <div className="flex gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-gray-200/70 sm:inline-flex">
+                            {[
+                                { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+                                { id: "research", label: "Research report", icon: FlaskConical },
+                            ].map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setView(tab.id)}
+                                    className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition sm:flex-none ${view === tab.id
+                                        ? "bg-green-600 text-white shadow-sm"
+                                        : "text-gray-600 hover:bg-green-50 hover:text-green-800"
+                                        }`}
+                                >
+                                    <tab.icon className="w-4 h-4" /> {tab.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        {view === "research" ? (
+                            <AiSurveyResearchReport responses={filtered} />
+                        ) : (
+                        <>
                         {/* KPIs */}
                         <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
                             <KpiCard icon={Users} label="Total responses" value={stats.total} hint={hasFilters ? "With current filters" : "All time"} />
@@ -819,6 +846,8 @@ const AiSurveyAdmin = () => {
                             <ResponsesTable responses={filtered} onView={setSelected} />
                             <OpenEndedAnswers responses={filtered} />
                         </div>
+                        </>
+                        )}
                     </>
                 )}
             </div>

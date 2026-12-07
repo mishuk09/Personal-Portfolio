@@ -11,7 +11,9 @@ export const formatAvg = (n) => (n ? n.toFixed(2) : "–");
 export const getId = (r, index) => r._id || r.id || `row-${index}`;
 
 export const getDate = (r) => {
-    const d = new Date(r.createdAt || r.submittedAt);
+    const raw = r.createdAt || r.submittedAt;
+    // Accept plain dates and MongoDB extended JSON ({ $date: "..." }).
+    const d = new Date(raw && typeof raw === "object" && raw.$date ? raw.$date : raw);
     return Number.isNaN(d.getTime()) ? null : d;
 };
 
